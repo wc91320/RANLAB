@@ -100,7 +100,7 @@ const guidesEl=$("guides"),tabsEl=$("tabs"),gridEl=$("grid"),metaEl=$("meta"),mo
 const ICONS=['<svg viewBox="0 0 24 24" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3l-9 9"/><path d="M15 3h6v6"/></svg>','<svg viewBox="0 0 24 24" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v3M12 9v3M12 15v3M9 6h3M9 12h3"/></svg>','<svg viewBox="0 0 24 24" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v16M4 19h16M9 7h6M9 11h6"/></svg>'];
 const esc=v=>String(v||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const url=u=>u?(u.startsWith("http")?u:BASE+u):"";
-guidesEl.innerHTML=D.g.map((g,i)=>`<a class="guide" data-gc="click/必读/${esc(g[0].slice(0,40))}" data-gc-title="${esc(g[0])}" href="${esc(url(g[1]))}" target="_blank" rel="noopener noreferrer"><div class="ico">${ICONS[i]||ICONS[0]}</div><div><div class="g-tag">${["空间教程","解压工具","运行库"][i]||"必读"}</div><div class="g-name">${esc(g[0])}</div></div></a>`).join("");
+guidesEl.innerHTML=D.g.map((g,i)=>`<a class="guide" data-cat="必读" data-title="${esc(g[0])}" href="${esc(url(g[1]))}" target="_blank" rel="noopener noreferrer"><div class="ico">${ICONS[i]||ICONS[0]}</div><div><div class="g-tag">${["空间教程","解压工具","运行库"][i]||"必读"}</div><div class="g-name">${esc(g[0])}</div></div></a>`).join("");
 tabsEl.innerHTML=D.c.map((c,i)=>`<button type="button" class="tab${i===0?" active":""}" data-i="${i}">${esc(c[0])}<span class="cnt">${c[1].length}</span></button>`).join("");
 tabsEl.addEventListener("click",e=>{
   const b=e.target.closest(".tab");if(!b)return;
@@ -123,8 +123,7 @@ function card([it,cat]){
   const [name,u,sz,hot]=it,full=url(u),hotH=hot?'<span class="hot">🔥 热门</span>':"",cp=`<span class="cat-pill">${esc(cat)}</span>`;
   if(full){
     const szH=sz?`<span class="tag">${esc(sz)} GB</span>`:"";
-    const gcPath="click/"+cat+"/"+name.slice(0,40);
-    return`<a class="card" data-gc="${esc(gcPath)}" data-gc-title="${esc(name)}" href="${esc(full)}" target="_blank" rel="noopener noreferrer"><div class="info"><div class="name-row"><span class="name">${esc(name)}</span>${hotH}</div><div class="tags">${cp}${szH}</div></div><div class="jump"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></div></a>`;
+    return`<a class="card" data-cat="${esc(cat)}" data-title="${esc(name)}" href="${esc(full)}" target="_blank" rel="noopener noreferrer"><div class="info"><div class="name-row"><span class="name">${esc(name)}</span>${hotH}</div><div class="tags">${cp}${szH}</div></div><div class="jump"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></div></a>`;
   }
   return`<div class="card pending"><div class="info"><div class="name-row"><span class="name">${esc(name)}</span>${hotH}</div><div class="tags">${cp}<span class="pending-tag">暂无链接 · 待补</span></div></div><div class="jump"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg></div></div>`;
 }
@@ -140,13 +139,21 @@ clearBtn.addEventListener("click",()=>{searchEl.value="";s.q="";s.shown=PAGE;ren
 scopeBtn.addEventListener("click",()=>{s.global=!s.global;s.shown=PAGE;render();});
 moreEl.addEventListener("click",()=>{s.shown+=PAGE;render();});
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-gc]");
-  if(!t||!window.goatcounter||!window.goatcounter.count)return;
-  window.goatcounter.count({path:t.dataset.gc,title:t.dataset.gcTitle,event:true});
+  const t=e.target.closest("[data-cat]");
+  if(!t||typeof _hmt==="undefined")return;
+  _hmt.push(["_trackEvent",t.dataset.cat,"点击",t.dataset.title]);
 });
 render();
 })();
 </script>
-<script data-goatcounter="https://ranlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?2a52e6b723989126016c43d723c8af16";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
 </body>
 </html>
